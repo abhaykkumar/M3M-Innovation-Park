@@ -657,7 +657,9 @@
   });
 
   // ==========================================
-  // POPUP TIMINGS: 2s, 12s, 25s
+  
+  // ==========================================
+  // POPUP TIMING: SINGLE POPUP AFTER 15 SECONDS
   // ==========================================
 
   function schedulePopup() {
@@ -668,19 +670,8 @@
 
       openModal('First Popup');
 
-    }, 2000);
+    }, 15000);
 
-    secondPopupTimer =
-      window.setTimeout(
-        showSecondPopup,
-        12000
-      );
-
-    thirdPopupTimer =
-      window.setTimeout(
-        showThirdPopup,
-        25000
-      );
   }
 
   if (document.readyState === 'loading') {
