@@ -462,3 +462,33 @@ td{padding:17px 12px;text-align:center;border-bottom:1px solid var(--line);font-
         line-height: 1.16;
     }
 }
+
+/* =========================================
+   HIDE PHONE / MOBILE FIELDS IN ALL FORMS
+   Desktop | Laptop | Tablet | Mobile
+========================================= */
+
+/* Hide phone input fields */
+form input[type="tel"],
+form input[name*="phone" i],
+form input[name*="mobile" i],
+form input[id*="phone" i],
+form input[id*="mobile" i],
+form input[placeholder*="phone" i],
+form input[placeholder*="mobile" i] {
+    display: none !important;
+}
+
+/* Hide labels related to phone/mobile */
+form label[for*="phone" i],
+form label[for*="mobile" i] {
+    display: none !important;
+}
+
+/* Hide phone field wrappers */
+form .phone-field,
+form .mobile-field,
+form .phone-group,
+form .mobile-group {
+    display: none !important;
+}
