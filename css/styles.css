@@ -112,7 +112,7 @@ td{padding:17px 12px;text-align:center;border-bottom:1px solid var(--line);font-
 .whatsapp{position:fixed;right:20px;bottom:22px;width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:#20c96b;color:#fff;font-size:27px;z-index:1200;box-shadow:0 5px 18px #0003}
 @media(max-width:1050px){.nav-links{gap:12px}.nav-links a{font-size:9px}.hero-grid{gap:25px}.facts{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){
- .header{height:76px}.brand img{width:165px;height:66px}.menu-toggle{display:block}.nav-call{display:none}
+ .header{height:76px}.brand img{width:165px;height:66px}.menu-toggle{display:block}.nav-call{display:grid}
  .nav-links{display:none;position:absolute;top:72px;left:0;width:100%;background:#fff;padding:18px 5%;box-shadow:0 8px 15px #0002;flex-direction:column;align-items:flex-start;gap:17px}
  .nav-links.open{display:flex}.nav-links a{font-size:12px}
  .section{padding:50px 0}.hero-grid{grid-template-columns:1fr;padding:52px 0}.hero h1{font-size:38px}.hero-copy{font-size:12px}
@@ -463,30 +463,24 @@ td{padding:17px 12px;text-align:center;border-bottom:1px solid var(--line);font-
     }
 }
 
-/* HIDE PHONE NUMBER EVERYWHERE */
 
-/* Header call button */
-.nav-call,
-header a[href^="tel:"],
-header a[href*="tel:"],
-header .call-btn,
-header .phone-number {
-    display: none !important;
+
+/* Header call icon and section enquiry CTAs */
+.nav-call{width:44px;height:44px;min-width:44px;display:grid;place-items:center;border-radius:50%;background:#075b96;color:#fff;box-shadow:0 5px 14px #075b9630;transition:transform .2s ease,background .2s ease}
+.nav-call:hover{background:#06466f;transform:translateY(-2px)}
+.nav-call svg{width:20px;height:20px;fill:currentColor}
+.section-cta{display:flex;justify-content:center;margin-top:28px}
+.section-cta .btn{min-height:45px;padding:13px 22px}
+.lead-form input[type="tel"]{letter-spacing:.3px}
+#navrangLeadModal .nr-fields input[type="tel"]{width:100%;height:49px;border:1px solid #d6dfe6;border-radius:7px;padding:0 14px;font:12px Montserrat;color:#18384d;outline:none}
+#navrangLeadModal .nr-fields input[type="tel"]:focus{border-color:var(--blue);box-shadow:0 0 0 3px #075b9618}
+@media(max-width:760px){.nav-call{width:40px;height:40px;min-width:40px;margin-left:auto;margin-right:10px}.navbar{gap:10px}.menu-toggle{flex:0 0 auto}.section-cta{margin-top:22px}}
+
+
+/* Header call icon: move slightly inward from the right edge */
+@media (min-width: 761px) {
+  .nav-call { margin-right: 24px !important; }
 }
-
-/* All enquiry forms and popup forms */
-form input[type="tel"],
-form input[placeholder*="Mobile Number" i],
-form input[placeholder*="Phone Number" i],
-form input[name*="mobile" i],
-form input[name*="phone" i],
-form input[id*="mobile" i],
-form input[id*="phone" i] {
-    display: none !important;
-}
-
-/* Hide phone field containers where supported */
-form div:has(> input[placeholder*="Mobile Number" i]),
-form div:has(> input[placeholder*="Phone Number" i]) {
-    display: none !important;
+@media (max-width: 760px) {
+  .nav-call { margin-right: 18px !important; }
 }

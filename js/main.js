@@ -192,6 +192,8 @@
 
   let previousBodyOverflow = '';
   let popupVersion = 'Initial popup';
+  let formEngaged = false;
+  let popupTimer = null;
 
   // ==========================================
   // CREATE REUSABLE POPUP
@@ -242,17 +244,16 @@
             maxlength="80"
             required>
 
-          <label class="sr-only"
-            for="nrLeadMobile">Mobile number</label>
-
+          <label class="sr-only" for="nrLeadMobile">10-digit mobile number</label>
           <input id="nrLeadMobile"
             name="mobile"
             type="tel"
-            autocomplete="tel"
             inputmode="numeric"
+            autocomplete="tel"
+            placeholder="10-digit Mobile Number"
             pattern="[6-9][0-9]{9}"
+            minlength="10"
             maxlength="10"
-            placeholder="Mobile No."
             required>
 
           <button class="nr-submit"
@@ -264,13 +265,7 @@
           Your details will be used only for this
           project enquiry.
         </p>
-
-        <a class="nr-call"
-          href="tel:+918272827226">
-          Call Now · +91 82728 27226
-        </a>
-
-      </section>
+</section>
     </div>`;
 
   document.body.appendChild(modal);
@@ -279,7 +274,7 @@
   injectTrackingFields();
 
   const nameInput = modal.querySelector('#nrLeadName');
-  const mobileInput = modal.querySelector('#nrLeadMobile');
+
 
   // ==========================================
   // POPUP CONTENT
@@ -327,8 +322,7 @@
 
       if (modal.classList.contains('nr-open')) {
 
-        (nameInput.value ? mobileInput : nameInput)
-          .focus({ preventScroll: true });
+        nameInput.focus({ preventScroll: true });
       }
 
     }, 100);
@@ -391,6 +385,27 @@
   }
 
   // ==========================================
+  // DIRECT WHATSAPP BUTTONS + THANK YOU PAGE
+  // ==========================================
+
+  // Open WhatsApp in a new tab and show the Thank You page in this tab.
+  // This applies to the floating WhatsApp icon and other wa.me links.
+  document.querySelectorAll('a[href*="wa.me/"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const whatsappUrl = link.href;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+      const params = new URLSearchParams({
+        submitted: '1',
+        source: 'whatsapp',
+        submission: String(Date.now())
+      });
+      window.location.href = THANK_YOU_PAGE + '?' + params.toString();
+    });
+  });
+
+  // ==========================================
   // WHATSAPP + GOOGLE SHEETS SUBMISSION
   // ==========================================
 
@@ -398,210 +413,63 @@
 
     if (leadSubmitted) return;
 
-    const nameField =
-      form.querySelector('[name="name"]');
-
-    const mobileField =
-      form.querySelector('[name="mobile"]');
-
-    const name = nameField
-      ? nameField.value.trim().replace(/\s+/g, ' ')
-      : '';
-
-    const mobile = mobileField
-      ? mobileField.value.replace(/\D/g, '')
-      : '';
+    const nameField = form.querySelector('[name="name"]');
+    const mobileField = form.querySelector('[name="mobile"]');
+    const name = nameField ? nameField.value.trim().replace(/\s+/g, ' ') : '';
+    const mobile = mobileField ? mobileField.value.replace(/\D/g, '') : '';
 
     if (!name) {
-
-      nameField.setCustomValidity(
-        'Please enter your name.'
-      );
-
+      nameField.setCustomValidity('Please enter your name.');
       nameField.reportValidity();
       nameField.focus();
-
       return;
     }
-
     nameField.setCustomValidity('');
 
     if (!/^[6-9]\d{9}$/.test(mobile)) {
-
-      mobileField.setCustomValidity(
-        'Enter a valid 10-digit Indian mobile number.'
-      );
-
+      mobileField.setCustomValidity('Please enter a valid 10-digit Indian mobile number.');
       mobileField.reportValidity();
       mobileField.focus();
-
       return;
     }
-
     mobileField.setCustomValidity('');
 
-    // WhatsApp enquiry message
     const message = [
-
       'New Website Enquiry - ' + PROJECT_NAME,
-
       '',
-
       'Name: ' + name,
-
       'Mobile: ' + mobile,
-
       'Project: Gurgaon International City (GIC)',
-
       'Builder: M3M India',
-
       'Source: Navrang Realty Website',
-
       'Form: ' + source
-
     ].join('\n');
 
-    const whatsappUrl =
-      'https://wa.me/' +
-      WHATSAPP_NUMBER +
-      '?text=' +
-      encodeURIComponent(message);
-
+    const whatsappUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
     leadSubmitted = true;
+    formEngaged = true;
+    if (popupTimer) window.clearTimeout(popupTimer);
 
-    if (secondPopupTimer) {
-      window.clearTimeout(secondPopupTimer);
-    }
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Submitting...'; }
 
-    if (thirdPopupTimer) {
-      window.clearTimeout(thirdPopupTimer);
-    }
-
-    const submitButton =
-      form.querySelector('button[type="submit"]');
-
-    if (submitButton) {
-
-      submitButton.disabled = true;
-
-      submitButton.textContent = 'Submitting...';
-    }
-
-    // Open WhatsApp during original user interaction
-    const whatsappWindow =
-      window.open(whatsappUrl, '_blank');
-
-    if (whatsappWindow) {
-
-      try {
-        whatsappWindow.opener = null;
-      } catch (error) {
-        // Browser compatibility
-      }
-    }
-
+    const whatsappWindow = window.open(whatsappUrl, '_blank');
+    if (whatsappWindow) { try { whatsappWindow.opener = null; } catch (error) {} }
     closeModal();
 
-    // Save lead and tracking details to Google Sheets
-    submitToGoogleSheet(name, mobile, source)
-      .finally(() => {
-
-        redirectToThankYou(name);
-
-      });
+    submitToGoogleSheet(name, mobile, source).finally(() => redirectToThankYou(name));
   }
 
-  // ==========================================
-  // ALL ENQUIRY FORMS
-  // ==========================================
-
-  document.querySelectorAll('form.lead-form')
-    .forEach((form) => {
-
-      form.addEventListener('submit', (event) => {
-
-        event.preventDefault();
-
-        // Refresh tracking fields before submission
-        injectTrackingFields();
-
-        if (leadSubmitted) return;
-
-        // HERO FORM
-        if (form.classList.contains('hero-lead-form')) {
-
-          const nameField =
-            form.querySelector('[name="name"]');
-
-          const mobileField =
-            form.querySelector('[name="mobile"]');
-
-          const name =
-            nameField.value.trim().replace(/\s+/g, ' ');
-
-          const mobile =
-            mobileField.value.replace(/\D/g, '');
-
-          if (!name) {
-
-            nameField.reportValidity();
-            nameField.focus();
-
-            return;
-          }
-
-          if (!/^[6-9]\d{9}$/.test(mobile)) {
-
-            mobileField.setCustomValidity(
-              'Enter a valid 10-digit Indian mobile number.'
-            );
-
-            mobileField.reportValidity();
-            mobileField.focus();
-
-            return;
-          }
-
-          mobileField.setCustomValidity('');
-
-          leadSubmitted = true;
-
-          const submitButton =
-            form.querySelector('button[type="submit"]');
-
-          if (submitButton) {
-
-            submitButton.disabled = true;
-
-            submitButton.textContent = 'Submitting...';
-          }
-
-          submitToGoogleSheet(
-            name,
-            mobile,
-            'Hero Enquiry Form'
-          ).finally(() => {
-
-            redirectToThankYou(name);
-
-          });
-
-          return;
-        }
-
-        const source =
-          form.id === 'nrLeadForm'
-            ? 'Timed Popup'
-            : (
-                form.closest('.hero-form-card')
-                  ? 'Hero Enquiry Form'
-                  : 'Page Enquiry Form'
-              );
-
-        sendLeadToWhatsApp(form, source);
-
-      });
+  // All forms use the same name + mobile validation and submission flow.
+  document.querySelectorAll('form.lead-form').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      injectTrackingFields();
+      const source = form.id === 'nrLeadForm' ? 'Timed Popup' :
+        (form.classList.contains('hero-lead-form') ? 'Hero Enquiry Form' : 'Page Enquiry Form');
+      sendLeadToWhatsApp(form, source);
     });
+  });
 
   // ==========================================
   // DYNAMIC FORM TRACKING
@@ -663,16 +531,27 @@
   // ==========================================
 
   function schedulePopup() {
-
-    window.setTimeout(() => {
-
-      if (leadSubmitted) return;
-
+    if (popupTimer) window.clearTimeout(popupTimer);
+    popupTimer = window.setTimeout(() => {
+      // Do not interrupt visitors who have started interacting with any enquiry form.
+      if (leadSubmitted || formEngaged) return;
       openModal('First Popup');
-
     }, 15000);
-
   }
+
+  // Once a visitor focuses or types in any form, cancel the timed popup.
+  document.addEventListener('focusin', (event) => {
+    if (event.target.closest && event.target.closest('form.lead-form')) {
+      formEngaged = true;
+      if (popupTimer) window.clearTimeout(popupTimer);
+    }
+  });
+  document.addEventListener('input', (event) => {
+    if (event.target.closest && event.target.closest('form.lead-form')) {
+      formEngaged = true;
+      if (popupTimer) window.clearTimeout(popupTimer);
+    }
+  });
 
   if (document.readyState === 'loading') {
 
