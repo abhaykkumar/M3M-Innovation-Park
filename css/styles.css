@@ -463,32 +463,30 @@ td{padding:17px 12px;text-align:center;border-bottom:1px solid var(--line);font-
     }
 }
 
-/* =========================================
-   HIDE PHONE / MOBILE FIELDS IN ALL FORMS
-   Desktop | Laptop | Tablet | Mobile
-========================================= */
+/* HIDE PHONE NUMBER EVERYWHERE */
 
-/* Hide phone input fields */
+/* Header call button */
+.nav-call,
+header a[href^="tel:"],
+header a[href*="tel:"],
+header .call-btn,
+header .phone-number {
+    display: none !important;
+}
+
+/* All enquiry forms and popup forms */
 form input[type="tel"],
-form input[name*="phone" i],
+form input[placeholder*="Mobile Number" i],
+form input[placeholder*="Phone Number" i],
 form input[name*="mobile" i],
-form input[id*="phone" i],
+form input[name*="phone" i],
 form input[id*="mobile" i],
-form input[placeholder*="phone" i],
-form input[placeholder*="mobile" i] {
+form input[id*="phone" i] {
     display: none !important;
 }
 
-/* Hide labels related to phone/mobile */
-form label[for*="phone" i],
-form label[for*="mobile" i] {
-    display: none !important;
-}
-
-/* Hide phone field wrappers */
-form .phone-field,
-form .mobile-field,
-form .phone-group,
-form .mobile-group {
+/* Hide phone field containers where supported */
+form div:has(> input[placeholder*="Mobile Number" i]),
+form div:has(> input[placeholder*="Phone Number" i]) {
     display: none !important;
 }
